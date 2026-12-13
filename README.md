@@ -1,11 +1,18 @@
-<div align="center">
+# SMART LAB
+Unified Coding Platform and Monitoring System
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A platform for students, faculty, and administrators.
 
-  <h1>Built with AI Studio</h2>
+## Technologies
+- React
+- TypeScript
+- Node.js
+- Express
+- Vite
+- Supabase
+- Socket.IO
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Run Locally
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+npm install
+npm run dev
