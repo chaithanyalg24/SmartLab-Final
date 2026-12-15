@@ -9,10 +9,19 @@ import {
   User,
   ShieldCheck,
   AlertTriangle,
+  FileCheck2,
 } from 'lucide-react';
 
 export const AttendanceOverview: React.FC = () => {
-  const { currentUser, experimentEvaluations, labAttendanceSheets, subjects, labSessions, users } = useApp();
+  const {
+    currentUser,
+    experimentEvaluations,
+    labAttendanceSheets,
+    subjects,
+    labSessions,
+    users,
+    setActiveNavTab,
+  } = useApp();
 
   const myEvaluations = useMemo(
     () =>
@@ -98,9 +107,19 @@ export const AttendanceOverview: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700">
-          <User className="w-3.5 h-3.5 text-blue-600" />
-          <span>Faculty: <strong className="text-slate-900">{subject.facultyInCharge}</strong></span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700">
+            <User className="w-3.5 h-3.5 text-blue-600" />
+            <span>Faculty: <strong className="text-slate-900">{subject.facultyInCharge}</strong></span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveNavTab('authorized_absence')}
+            className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+          >
+            <FileCheck2 className="w-3.5 h-3.5" />
+            <span>Authorized Absence Request</span>
+          </button>
         </div>
       </div>
 

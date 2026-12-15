@@ -25,6 +25,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Code2,
+  FileCheck2,
   FlaskConical,
 } from 'lucide-react';
 
@@ -36,6 +37,7 @@ export const StudentDashboard: React.FC = () => {
     studentLabSessions,
     experimentEvaluations,
     labAttendanceSheets,
+    authorizedAbsenceRequests,
     submissions,
     activityLogs,
     activeBatchSession,
@@ -132,6 +134,16 @@ export const StudentDashboard: React.FC = () => {
       .slice(0, 6);
   }, [activityLogs, currentUser?.id]);
 
+  const myAbsenceRequests = useMemo(() => {
+    if (!currentUser?.id) return [];
+    return authorizedAbsenceRequests
+      .filter((r) => r.studentId === currentUser.id)
+      .sort(
+        (a, b) =>
+          new Date(b.requestedAt || 0).getTime() - new Date(a.requestedAt || 0).getTime()
+      );
+  }, [authorizedAbsenceRequests, currentUser?.id]);
+
   const activeStudentSess = activeBatchSession
     ? studentLabSessions.find(
         (s) => s.studentId === currentUser?.id && s.labSessionId === activeBatchSession.id
@@ -149,6 +161,15 @@ export const StudentDashboard: React.FC = () => {
         ]}
         actions={
           <>
+            <button
+              type="button"
+              onClick={() => setActiveNavTab('authorized_absence')}
+              className="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <FileCheck2 className="w-3.5 h-3.5 text-amber-600" />
+              <span>Authorized Absence Request</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setActiveNavTab('marks')}
@@ -414,6 +435,81 @@ export const StudentDashboard: React.FC = () => {
                   </span>
                 </div>
               ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Authorized Absence Requests Summary */}
+      <Card>
+        <CardHeader
+          title="Authorized Absence Requests"
+          description="Submit requests for VTU events, hackathons, or academic duties and track approval status."
+          icon={<FileCheck2 className="w-4 h-4" />}
+          actions={
+            <button
+              type="button"
+              onClick={() => setActiveNavTab('authorized_absence')}
+              className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>{myAbsenceRequests.length > 0 ? 'Manage Requests' : 'Request Absence'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          }
+        />
+        <CardContent>
+          {myAbsenceRequests.length === 0 ? (
+            <div className="py-5 text-center space-y-2">
+              <p className="text-xs text-slate-600">
+                No authorized absence requests submitted yet. Need leave for an official academic event?
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveNavTab('authorized_absence')}
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+              >
+                Submit Authorized Absence Request →
+              </button>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {myAbsenceRequests.slice(0, 4).map((req) => {
+                const badgeStatus =
+                  req.status === 'Approved Authorized Absence'
+                    ? 'approved'
+                    : req.status === 'Rejected'
+                    ? 'rejected'
+                    : 'pending';
+                const badgeLabel =
+                  req.status === 'Approved Authorized Absence'
+                    ? 'Approved'
+                    : req.status === 'Rejected'
+                    ? 'Rejected'
+                    : 'Pending';
+
+                return (
+                  <div
+                    key={req.id}
+                    className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-blue-700">
+                          {req.subjectCode} · Exp #{req.experimentNumber}
+                        </span>
+                        <span className="font-semibold text-slate-900 truncate">
+                          {req.reason}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 font-mono">
+                        Absence Date: {req.dateOfAbsence} · {req.category}
+                        {req.facultyRemarks ? ` · Faculty: ${req.facultyRemarks}` : ''}
+                      </p>
+                    </div>
+                    <StatusBadge status={badgeStatus} label={badgeLabel} />
+                  </div>
+                );
+              })}
             </div>
           )}
         </CardContent>
