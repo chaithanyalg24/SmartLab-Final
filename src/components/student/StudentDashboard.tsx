@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { StudentAuthorizedAbsence } from './StudentAuthorizedAbsence';
 
 import {
   Card,
