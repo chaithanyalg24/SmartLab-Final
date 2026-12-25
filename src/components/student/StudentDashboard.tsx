@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+
 import {
   Card,
   CardContent,
@@ -30,6 +31,7 @@ import {
 } from 'lucide-react';
 
 export const StudentDashboard: React.FC = () => {
+  const [showAbsence, setShowAbsence] = useState(false);
   const {
     currentUser,
     experiments,
@@ -149,7 +151,9 @@ export const StudentDashboard: React.FC = () => {
         (s) => s.studentId === currentUser?.id && s.labSessionId === activeBatchSession.id
       )
     : null;
-
+if (showAbsence) {
+  return <StudentAuthorizedAbsence />;
+}
   return (
     <div className="p-5 lg:p-7 max-w-7xl mx-auto space-y-6">
       <PageHeader
@@ -161,6 +165,13 @@ export const StudentDashboard: React.FC = () => {
         ]}
         actions={
           <>
+          <button
+  type="button"
+  onClick={() => setShowAbsence(true)}
+  className="h-9 px-4 rounded-xl bg-blue-600 text-white text-xs font-semibold"
+>
+  Request Absence
+</button>
             <button
               type="button"
               onClick={() => setActiveNavTab('authorized_absence')}
